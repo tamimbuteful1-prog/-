@@ -28,8 +28,18 @@ cpos=[(2700,3050),(3150,2900),(2950,3420),(3400,3350),(2600,3600),(3250,3800),(2
       (2450,3250),(3650,3700),(3050,4100),(2400,2800),(3700,3100),(2700,4200)]
 for i,(x,y) in enumerate(cpos):
     tin=T['repeat']+0.25+i*0.33 if i<8 else T['reality']+0.1+(i-8)*0.3
-    add('msg_father',x,y,w=520,rot=rng.uniform(-14,14),z=6+i*0.01,height=2,t_in=tin,drop='drop',dur_in=0.5,from_dx=rng.uniform(-80,80))
-add('stamp_false2',3050,3400,w=640,rot=-9,z=8,height=1,t_in=T['false']+0.9,drop='stamp',dur_in=0.35,shadow=0.6)
+    cp=add('msg_father',x,y,w=520,rot=rng.uniform(-14,14),z=6+i*0.01,height=2,t_in=tin,drop='drop',dur_in=0.5,from_dx=rng.uniform(-80,80))
+    def part(t,x,y,rot,sc,lift,op,_x0=x,_y0=y):
+        # the repeated messages slide aside (left / right) to reveal the rich man in the middle
+        e=smoother((t-T['market']-0.1)/0.8)
+        if e<=0: return x,y,rot,sc,lift,op
+        side=-1 if _x0<2950 else 1
+        near=max(0.0,1-abs(_y0-4000)/1500)
+        x+=side*(650+250*near)*e; rot+=side*6*e
+        lift=max(lift,0.2*math.sin(math.pi*e))
+        return x,y,rot,sc,lift,op
+    cp.anim=part
+add('stamp_false2',3050,3400,w=640,rot=-9,z=8,height=1,t_in=T['false']+0.9,drop='stamp',dur_in=0.35,shadow=0.6,t_out=T['market']+0.1,out='slide',dur_out=0.8,out_dx=950,out_dy=0)
 add('bills_pile',1300,4350,w=1050,rot=-8,z=2,height=6,t_in=T['cost']+0.05,drop='drop',dur_in=0.65,from_dy=-400)
 add('note_family',1950,4800,w=700,rot=-4,z=3,height=2,t_in=T['family']-0.05,drop='pop',dur_in=0.4)
 tf=add('torn_father',1000,5400,w=520,rot=-4,z=3,height=2)
@@ -40,8 +50,8 @@ def apart(side):
         return x,y,rot,sc,lift,op
     return f
 tf.anim=apart(-1); td.anim=apart(1)
-add('man_money',2950,4000,w=820,rot=6,z=4,height=2,t_in=T['market']+0.5,drop='drop',dur_in=0.6)
-add('man_seated',1950,5750,w=1150,rot=-3,z=3,height=2)
+add('man_money',2950,4000,w=820,rot=6,z=9.5,height=2,t_in=T['market']+0.5,drop='drop',dur_in=0.6)
+add('man_seated',1950,5750,w=1150,rot=-3,z=6.5,height=2)
 fam=add('family_frame',3150,6650,w=1050,rot=-3,z=2,height=28)
 wedge=add('strip_wedge',3190,6640,w=760,rot=-62,z=4,height=3,t_in=T['gap']+0.5,drop='slide',dur_in=1.5,from_dx=900,from_dy=-500,
           t_out=T['zain']+0.25,out='slide',dur_out=1.2,out_dx=-1400,out_dy=600)
