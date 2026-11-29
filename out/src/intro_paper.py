@@ -7,7 +7,7 @@ import vfx
 src=sys.argv[1]; out=sys.argv[2]
 W0,H0,FPS0=1920,1080,24
 raw=subprocess.run(['ffmpeg','-v','error','-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
-fr=np.frombuffer(raw,np.uint8).reshape(-1,H0,W0,3); n=len(fr); dur=n/FPS0; N=int(round(dur*30))
+fr=np.frombuffer(raw,np.uint8).reshape(-1,H0,W0,3); n=len(fr); dur=float(sys.argv[3]) if len(sys.argv)>3 else n/FPS0; N=int(round(dur*30))
 R.init(); DUST=vfx.Dust(n=90,seed=8)
 cw=1192; x0=(W0-cw)//2
 PW=int(OW*0.86); PH=int(PW*H0/cw); B=int(PW*0.045)         # photo size + paper border
