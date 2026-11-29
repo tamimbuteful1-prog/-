@@ -1,6 +1,6 @@
 import numpy as np, cv2, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from engine import OW,OH,S,clamp01,ss,smoother
+from engine import OW,OH,S,SC,clamp01,ss,smoother
 F=S+'fonts/'
 IVORY=(0xEB,0xE6,0xD7); RED=(0xB5,0x3A,0x3A); WGREY=(0xD4,0xCD,0xBD); NAVY=(0x1C,0x20,0x27); CHAR=(0x2D,0x2F,0x33)
 # ---------------- captions: (start, [(text,color)...], size)
@@ -31,15 +31,16 @@ _fcache={}
 def fnt(sz):
     if sz not in _fcache: _fcache[sz]=ImageFont.truetype(F+'Cairo-800.ttf',sz)
     return _fcache[sz]
-def render_caption(segs,maxw=940):
+def render_caption(segs,maxw=None):
+    maxw=maxw or 940*SC
     segs=[(t.strip(),c) for t,c in segs if t.strip()]
-    sz=96
+    sz=int(96*SC)
     while True:
         f=fnt(sz); gap=sz*0.28
         boxes=[f.getbbox(t,direction='rtl') for t,_ in segs]
         widths=[b[2]-b[0] for b in boxes]
         tot=sum(widths)+gap*(len(segs)-1)
-        if tot<=maxw or sz<56: break
+        if tot<=maxw or sz<int(56*SC): break
         sz-=4
     W=int(tot)+80; H=int(sz*1.9)
     im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
@@ -47,7 +48,7 @@ def render_caption(segs,maxw=940):
     for (t,c),b,w in zip(segs,boxes,widths):
         d.text((x-w-b[0],H//2),t,font=f,fill=c+(255,),anchor='lm',direction='rtl'); x-=w+gap
     a=np.asarray(im).astype(np.float32)/255
-    sh=cv2.GaussianBlur(a[:,:,3],(0,0),10)*0.75
+    sh=cv2.GaussianBlur(a[:,:,3],(0,0),10*SC)*0.75
     out=np.zeros_like(a); out[:,:,3]=np.clip(a[:,:,3]+sh*(1-a[:,:,3]),0,1)
     out[:,:,:3]=a[:,:,:3]*a[:,:,3:4]+np.array(NAVY,np.float32)/255*0.3*(sh*(1-a[:,:,3]))[...,None]
     return out
@@ -60,8 +61,8 @@ def draw_captions(frame,caps,t):
         ui=clamp01((t-t0)/0.45); uo=clamp01((t-t1)/0.3)
         e=smoother(ui); op=e*(1-ss(uo))
         if op<=0.01: continue
-        blur=(1-e)*10+ss(uo)*8
-        dy=(1-e)*34-ss(uo)*14; sc=1+(1-e)*0.06
+        blur=((1-e)*10+ss(uo)*8)*SC
+        dy=((1-e)*34-ss(uo)*14)*SC; sc=1+(1-e)*0.06
         src=c
         if blur>0.5:
             k=int(blur)*2+1; src=cv2.GaussianBlur(c,(k,k),blur/2)
@@ -78,7 +79,7 @@ def beam_mask(t):
     # diagonal shaft of light from upper-left, slowly breathing
     ang=math.radians(-28+2*math.sin(t*0.13)); nx,ny=math.cos(ang),math.sin(ang)
     d=(xx-OW*0.18)*(-ny)+(yy-0)*nx
-    width=380+40*math.sin(t*0.21)
+    width=(380+40*math.sin(t*0.21))*SC
     m=np.exp(-(d/width)**2)*np.clip(1-yy/(OH*1.15),0,1)
     return m
 class Dust:
@@ -100,7 +101,7 @@ class Dust:
             z=s.z[i]; par=0.15+1.4*z
             x=(s.p[i,0]+s.v[i,0]*t-cx*OW/camw*0.06*par)%(OW*1.4)-OW*0.2
             y=(s.p[i,1]+s.v[i,1]*t+8*math.sin(t*0.7+s.ph[i])-cy*OW/camw*0.06*par)%(OH*1.2)-OH*0.1
-            rad=1+z*z*16; g=s.sprite(rad); k=g.shape[0]
+            rad=1+z*z*16*SC; g=s.sprite(rad); k=g.shape[0]
             x0,y0=int(x)-k//2,int(y)-k//2
             if x0<0 or y0<0 or x0+k>OW or y0+k>OH: continue
             b=beam[int(y),int(x)]
@@ -141,7 +142,7 @@ def light_leak(frame,t,events):
         if not (0<=u<=1): continue
         e=smoother(u); x=(-0.4+1.8*e)*OW if side>0 else (1.4-1.8*e)*OW
         g=np.exp(-(((xx-x)/(OW*0.35))**2+((yy-OH*0.45)/(OH*0.6))**2))*math.sin(math.pi*u)
-        streak=np.exp(-((yy-OH*0.45)/(14))**2)*np.exp(-((xx-x)/(OW*0.9))**2)*math.sin(math.pi*u)
+        streak=np.exp(-((yy-OH*0.45)/(14*SC))**2)*np.exp(-((xx-x)/(OW*0.9))**2)*math.sin(math.pi*u)
         c=np.array(col,np.float32)/255
         frame+=(g[...,None]*c*0.38+streak[...,None]*np.array([1,0.9,0.85],np.float32)*0.35)
 def glitch(frame,t,windows,seed=0):

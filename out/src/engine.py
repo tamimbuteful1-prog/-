@@ -2,7 +2,9 @@ import cv2, numpy as np, math
 from PIL import Image
 S='/tmp/claude-0/-home-user--/a41868e3-2023-548a-adea-5630c7dd912e/scratchpad/'
 A=S+'assets/'
-OW,OH=1080,1920
+import os
+SC=float(os.environ.get('SCALE','1'))
+OW,OH=int(round(1080*SC/2)*2),int(round(1920*SC/2)*2)
 # ---------------- easing / interpolation
 def ss(x): x=min(max(x,0.0),1.0); return x*x*(3-2*x)
 def smoother(x): x=min(max(x,0.0),1.0); return x*x*x*(x*(6*x-15)+10)
