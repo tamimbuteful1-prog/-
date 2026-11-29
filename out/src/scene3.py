@@ -28,8 +28,8 @@ cpos=[(2700,3050),(3150,2900),(2950,3420),(3400,3350),(2600,3600),(3250,3800),(2
       (2450,3250),(3650,3700),(3050,4100),(2400,2800),(3700,3100),(2700,4200)]
 for i,(x,y) in enumerate(cpos):
     tin=T['repeat']+0.25+i*0.33 if i<8 else T['reality']+0.1+(i-8)*0.3
-    add('father_adv',x,y,w=560,rot=rng.uniform(-14,14),z=6+i*0.01,height=2,t_in=tin,drop='drop',dur_in=0.5,from_dx=rng.uniform(-80,80))
-add('stamp_false',3050,3400,w=600,rot=-9,z=8,height=0,t_in=T['false']+0.9,drop='stamp',dur_in=0.35,mode='multiply',opacity=0.92,shadow=0)
+    add('msg_father',x,y,w=520,rot=rng.uniform(-14,14),z=6+i*0.01,height=2,t_in=tin,drop='drop',dur_in=0.5,from_dx=rng.uniform(-80,80))
+add('stamp_false2',3050,3400,w=640,rot=-9,z=8,height=1,t_in=T['false']+0.9,drop='stamp',dur_in=0.35,shadow=0.6)
 add('bills_pile',1300,4350,w=1050,rot=-8,z=2,height=6,t_in=T['cost']+0.05,drop='drop',dur_in=0.65,from_dy=-400)
 add('note_family',1950,4800,w=700,rot=-4,z=3,height=2,t_in=T['family']-0.05,drop='pop',dur_in=0.4)
 tf=add('torn_father',1000,5400,w=520,rot=-4,z=3,height=2)
@@ -60,7 +60,7 @@ k=0
 while k<26:
     x=rng.uniform(1300,3300); y=rng.uniform(4500,7300)
     if any(math.hypot(x-ax,y-ay)<r for ax,ay,r in avoid): continue
-    add('father_adv',x,y,w=rng.uniform(380,520),rot=rng.uniform(-25,25),z=7+k*0.01,height=2,t_in=T['repeat2']+0.2+k*0.25,drop='drop',dur_in=0.55,
+    add('msg_father',x,y,w=rng.uniform(380,480),rot=rng.uniform(-25,25),z=7+k*0.01,height=2,t_in=T['repeat2']+0.2+k*0.25,drop='drop',dur_in=0.55,
         from_dx=rng.uniform(-150,150),t_out=T['solution']+0.2+rng.uniform(0,0.9),out='fade',dur_out=0.6); k+=1
 glasses=add('glasses',1750,9300,w=820,rot=-8,z=3,height=22,t_in=T['logic']+0.05,drop='slide',dur_in=0.8,from_dx=-1100,from_dy=250)
 add('polaroid',3000,9150,w=880,rot=7,z=2,height=40)
