@@ -7,7 +7,7 @@ def font(n,s): return ImageFont.truetype(F+n,s)
 AUDIO='/root/.claude/uploads/a41868e3-2023-548a-adea-5630c7dd912e/7f0ac8eb-________.mp3'
 DUR=106.0
 # ---------------- phrase times (from VO pauses)
-T=dict(hook=0.0, niqab=2.11, father=3.67, gerbner=4.93, ghars=7.4, repeat=8.73, reality=12.4, false=15.01,
+T=dict(hook=0.0, father=2.11, notniqab=3.67, niqab=3.67, gerbner=4.93, ghars=7.4, repeat=8.73, reality=12.4, false=15.01,
  east=17.19, extort=19.50, cost=21.4, family=22.6, girl=23.8, market=26.60, benef=29.79, notwoman=32.74,
  girls=34.08, notright=35.37, gap=37.59, dismantle=39.6, interact=40.88, illogic=44.24, repeat2=48.49, helped=51.23,
  solution=56.16, lives=58.51, dies=60.1, logic=62.21, niqabfree=63.68, crisis=67.48, law=69.74, lawname=72.4,
@@ -31,8 +31,15 @@ for i,(x,y) in enumerate(cpos):
     add('father_adv',x,y,w=560,rot=rng.uniform(-14,14),z=6+i*0.01,height=2,t_in=tin,drop='drop',dur_in=0.5,from_dx=rng.uniform(-80,80))
 add('stamp_false',3050,3400,w=600,rot=-9,z=8,height=0,t_in=T['false']+0.9,drop='stamp',dur_in=0.35,mode='multiply',opacity=0.92,shadow=0)
 add('bills_pile',1300,4350,w=1050,rot=-8,z=2,height=6,t_in=T['cost']+0.05,drop='drop',dur_in=0.65,from_dy=-400)
-add('archive',1950,4800,w=800,rot=-4,z=1,height=25)
-add('pocketwatch',1150,5150,w=760,rot=12,z=3,height=25)
+add('note_family',1950,4800,w=700,rot=-4,z=3,height=2,t_in=T['family']-0.05,drop='pop',dur_in=0.4)
+tf=add('torn_father',1000,5400,w=520,rot=-4,z=3,height=2)
+td=add('torn_daughter',1530,5400,w=592,rot=-4,z=3.01,height=2)
+def apart(side):
+    def f(t,x,y,rot,sc,lift,op):
+        e=smoother((t-T['girl']-0.5)/1.6); x+=side*130*e; y+=side*-30*e; rot+=side*9*e; lift=0.3*math.sin(math.pi*clamp01((t-T['girl']-0.5)/0.6))*(1 if 0<t-T['girl']-0.5<0.6 else 0)
+        return x,y,rot,sc,lift,op
+    return f
+tf.anim=apart(-1); td.anim=apart(1)
 add('man_money',2950,4000,w=820,rot=6,z=4,height=2,t_in=T['market']+0.5,drop='drop',dur_in=0.6)
 add('man_seated',1950,5750,w=1150,rot=-3,z=3,height=2)
 fam=add('family_frame',3150,6650,w=1050,rot=-3,z=2,height=28)
@@ -57,7 +64,7 @@ while k<26:
         from_dx=rng.uniform(-150,150),t_out=T['solution']+0.2+rng.uniform(0,0.9),out='fade',dur_out=0.6); k+=1
 glasses=add('glasses',1750,9300,w=820,rot=-8,z=3,height=22,t_in=T['logic']+0.05,drop='slide',dur_in=0.8,from_dx=-1100,from_dy=250)
 add('polaroid',3000,9150,w=880,rot=7,z=2,height=40)
-add('pocketwatch',1150,9950,w=700,rot=-15,z=3,height=25)
+add('note_now',1150,9950,w=620,rot=-6,z=3,height=2,t_in=T['crisis']+0.2,drop='pop',dur_in=0.4)
 add('notebook',2550,10200,w=900,rot=4,z=2,height=30)
 add('note_law',2650,9700,w=640,rot=-5,z=5,height=2,t_in=T['lawname']-0.2,drop='pop',dur_in=0.45)
 r1=add('right1',3500,10000,w=560,rot=4,z=5,height=2,t_in=T['r1'],drop='pop',dur_in=0.4)
@@ -96,18 +103,19 @@ while tries<6000 and os.environ.get('CLUTTER','full')=='full':
     add(name,x,y,w=w,rot=rng.uniform(-30,30),z=0.5+rng.random()*0.3,height=heights.get(name,2),dim=0.62 if white else 0.8)
 # ================= shots: (start, end, x, y, w, rot, push(=end w factor), dx, dy)
 SH=[
- (0.0, 1.9, 1900,1200,1500, 6, 0.86, 0,0),
- (2.2, 3.5, 1850,1300, 820, 2, 0.90, 0,0),        # niqab
- (3.9, 4.75,3050,1900,1050,-2, 0.92, 0,0),        # father
+ (0.0, 0.3, 1850,1300, 760, 3, 1.0, 0,0),         # match-cut from the intro: the niqab drawing
+ (1.2, 1.95,1950,1220,1350, 4, 0.95, 0,0),        # in my opinion.. the niqab hashtag
+ (2.2, 3.5, 3050,1900,1100,-1, 0.93, 0,0),        # targets the father
+ (3.75,4.75,2500,1600,1250, 1, 0.96, -150,-80),   # .. not the niqab
  (5.25,8.55,1700,2800,1150, 2, 0.88, 40,0),       # gerbner
  (9.05,12.1,3000,3300,1450,-2, 1.12, 0,40),       # copies dropping
  (12.6,14.8,3050,3400,1700,-1, 1.06, 0,0),        # reality
  (15.3,16.9,3050,3400,1150,-3, 0.92, 0,0),        # stamp false
- (17.4,19.3,3500,4350,1500, 0, 1.0, -1900,0),     # east -> west sweep
+ (17.4,19.3,3500,3500,1500, 0, 1.0, -1800,600),   # east -> west sweep
  (19.65,21.3,1450,4500,1350,3, 0.92, 0,0),        # extort
  (21.5,22.5,1350,4380,1350,2, 0.95, 0,0),         # cost of living (bills)
- (22.75,23.7,1950,4800,1150,0, 0.94, 0,0),        # family archive crossed
- (23.95,26.2,1200,5130,1050,-2,0.85, 0,0),        # from childhood (watch)
+ (22.75,23.7,1950,4800,1100,0, 0.94, 0,0),        # 'the family' crossed out
+ (23.95,26.2,1270,5420,1300,-2,0.93, 0,0),        # torn father/daughter photo
  (26.8,29.5,2900,4050,1250,-3, 0.90, 0,0),        # market (man money)
  (29.95,32.45,1950,5600,1150,1, 0.82, 0,0),       # beneficiary
  (32.8,33.7,1950,5650,1700,1, 1.08, 0,0),         # not the woman
@@ -205,7 +213,7 @@ class GlideCamera:
         return x,y,math.exp(lw),r
 cam=GlideCamera(SH)
 # ================= roaming objects: slide into the edge of each shot, slide out as we leave =================
-ROAM=['glasses','scrap5','coffee','scrap8','pocketwatch','scrap4','meyar_tweets','evidence','scrap3','polaroid']
+ROAM=['glasses','scrap5','coffee','scrap8','scrap4','scrap0']
 corners=[(-0.36,0.36),(0.36,-0.33),(0.36,0.38),(-0.36,-0.34)]
 for i,(a,b,x,y,w,r,push,dx,dy) in enumerate(SH):
     if b-a<2.0 or w>2500: continue
@@ -213,6 +221,7 @@ for i,(a,b,x,y,w,r,push,dx,dy) in enumerate(SH):
         name=ROAM[(i*2+j)%len(ROAM)]
         cxf,cyf=corners[(i+j*2)%4]; h=w*16/9
         tx=x+dx*0.3+cxf*w; ty=y+dy*0.3+cyf*h*0.85
+        if any(math.hypot(tx-f.x,ty-f.y)<0.42*max(f.sp.w,f.sp.h)*f.scale+250 for f in FOCAL if f.t_out>1e8): continue
         outv=np.array([cxf,cyf])/np.hypot(cxf,cyf)
         fx,fy=outv*w*0.9
         add(name,tx,ty,w=size.get(name,600)*0.95,rot=rng.uniform(-25,25),z=5.8+j*0.01,height=heights.get(name,2),
@@ -232,14 +241,14 @@ def line_pts(p0,p1,n=30,bow=0.0):
 def check_pts(cx,cy,s):
     return np.vstack([line_pts((cx-s*0.5,cy),(cx-s*0.1,cy+s*0.45),10,s*0.05),line_pts((cx-s*0.1,cy+s*0.45),(cx+s*0.6,cy-s*0.55),14,-s*0.06)])
 RED=(0xB5/255,0x3A/255,0x3A/255)
-strokes+= [dict(pts=ellipse_pts(1850,1300,300,330,seed=4),t0=2.3,t1=2.95,col=RED,w=10),
+strokes+= [dict(pts=line_pts((1600,1080),(2100,1520),20,25),t0=3.85,t1=4.2,col=RED,w=14),
+ dict(pts=line_pts((2100,1080),(1600,1520),20,-25),t0=4.2,t1=4.5,col=RED,w=14),
  dict(pts=ellipse_pts(3070,1880,330,300,seed=2),t0=T['father']+0.25,t1=T['father']+0.85,col=RED,w=10),
  dict(pts=line_pts((1450,2905),(1960,2905),24,-6),t0=T['ghars'],t1=T['ghars']+0.5,col=RED,w=9),
- dict(pts=line_pts((1650,4600),(2300,4950),20,30),t0=T['family']+0.2,t1=T['family']+0.5,col=RED,w=12),
- dict(pts=line_pts((2300,4620),(1640,4960),20,-30),t0=T['family']+0.5,t1=T['family']+0.8,col=RED,w=12),
- dict(pts=ellipse_pts(1150,5150,330,300,seed=5),t0=T['girl']+0.8,t1=T['girl']+1.5,col=RED,w=10),
+ dict(pts=line_pts((1680,4790),(2240,4770),24,-10),t0=T['family']+0.45,t1=T['family']+0.85,col=RED,w=14),
+ 
  dict(pts=ellipse_pts(1950,5550,260,230,seed=8),t0=T['benef']+1.0,t1=T['benef']+1.7,col=RED,w=10),
- dict(pts=ellipse_pts(1150,9950,300,290,seed=11),t0=T['crisis']+1.0,t1=T['crisis']+1.6,col=RED,w=10),
+ dict(pts=ellipse_pts(1150,9950,360,230,seed=11),t0=T['crisis']+1.0,t1=T['crisis']+1.6,col=RED,w=10),
  dict(pts=line_pts((2900,7700),(3420,7690),30,-8),t0=T['abuytag']+0.3,t1=T['abuytag']+0.8,col=RED,w=10)]
 for r,tt in [(r1,T['r1']),(r2,T['r2']),(r3,T['r3'])]:
     strokes.append(dict(pts=check_pts(r.x-r.sp.w*r.scale*0.5+30,r.y-10,90),t0=tt+0.3,t1=tt+0.6,col=RED,w=11))

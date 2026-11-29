@@ -236,7 +236,7 @@ def render_frame(fi):
     vfx.draw_captions(frame,CAPS,t)
     frame=frame*1.04+0.008
     frame+=GRAIN[fi%len(GRAIN)][...,None]*0.024
-    fade=ss(t/0.5)*(1-ss((t-(DUR-0.8))/0.8))
+    fade=(1.0 if os.environ.get('NOFADEIN') else ss(t/0.5))*(1-ss((t-(DUR-0.8))/0.8))
     frame*=fade
     return (np.clip(frame,0,1)*255+0.5).astype(np.uint8)
 def worker_init(): init()
@@ -250,8 +250,7 @@ if __name__=='__main__':
                 Image.fromarray(fr).resize((OW//2,OH//2)).save(out.replace('.png',f'_{fi:05d}.png'))
         sys.exit()
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{OW}x{OH}','-r',str(FPS//step),'-i','-',
-        '-i',AUDIO,'-map','0:v','-map','1:a','-af','apad','-t',str((frames[-1]+1)/FPS),
-        '-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out],stdin=subprocess.PIPE)
+        '-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
     st=time.time()
     with Pool(4,initializer=worker_init) as pool:
         for i,fr in enumerate(pool.imap(render_frame,frames,chunksize=2)):
