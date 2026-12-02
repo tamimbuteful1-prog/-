@@ -2,12 +2,14 @@ import sys, os, math, subprocess, time
 import numpy as np, cv2
 from multiprocessing import Pool
 sys.path.insert(0,os.path.dirname(__file__))
-from scene3 import *
+import importlib
+_scn=importlib.import_module(os.environ.get('SCENE','scene3'))
+globals().update({k:v for k,v in vars(_scn).items() if not k.startswith('__')})
 import vfx
-CAPS=vfx.build_captions(T)
+if 'CAPS' not in globals(): CAPS=vfx.build_captions(T)
 DUST=vfx.Dust()
-LEAKS=[(T['father']-0.3,vfx.RED,1),(T['girls']-0.3,vfx.RED,-1),(T['solution']-0.2,vfx.IVORY,1),(T['zain']-0.3,(230,160,90),-1),(T['end']-0.2,vfx.RED,1),(T['gerbner']-0.3,vfx.WGREY,-1),(T['logic']-0.3,vfx.WGREY,1)]
-GLITCH=[(0.3,0.9),(T['interact']+0.05,T['interact']+0.5),(T['repeat2'],T['repeat2']+0.4)]
+if 'father' in T: _LEAKS3=[(T['father']-0.3,vfx.RED,1),(T['girls']-0.3,vfx.RED,-1),(T['solution']-0.2,vfx.IVORY,1),(T['zain']-0.3,(230,160,90),-1),(T['end']-0.2,vfx.RED,1),(T['gerbner']-0.3,vfx.WGREY,-1),(T['logic']-0.3,vfx.WGREY,1)]
+if 'father' in T: _GLITCH3=[(0.3,0.9),(T['interact']+0.05,T['interact']+0.5),(T['repeat2'],T['repeat2']+0.4)]
 FPS=30
 # ---------------- desk: planks cut from the wood texture
 def build_desk():
@@ -59,6 +61,8 @@ def item_matrix(it,st,M,camw):
     k=D/max(D-hgt,D*0.2)
     P=np.array([[k,0,OW/2*(1-k)],[0,k,OH/2*(1-k)]])
     return compose(P,Mw),lift,op,k
+if 'LEAKS' not in globals(): LEAKS=_LEAKS3 if 'father' in T else []
+if 'GLITCH' not in globals(): GLITCH=_GLITCH3 if 'father' in T else []
 def draw_desk(frame,M):
     lv,TS=DESK
     s=math.sqrt(abs(np.linalg.det(M[:,:2])))*TS
@@ -146,6 +150,10 @@ def draw_strokes(frame,M,camw,t):
     pxw=OW/camw
     for s in strokes:
         if t<s['t0']: continue
+        fadek=1.0
+        if 'until' in s:
+            fadek=1-ss((t-s['until'])/0.45)
+            if fadek<=0.01: continue
         u=clamp01((t-s['t0'])/(s['t1']-s['t0'])); u=1-(1-u)**2
         pts=s['pts']; n=max(2,int(len(pts)*u)); P=stroke_screen(pts[:n],M)
         x0,y0=P.min(0)-40; x1,y1=P.max(0)+40
@@ -153,7 +161,7 @@ def draw_strokes(frame,M,camw,t):
         m=np.zeros((OH,OW),np.uint8)
         wpx=max(1,int(s['w']*pxw))
         cv2.polylines(m,[np.round(P*8).astype(np.int32)],False,255,wpx,cv2.LINE_AA,shift=3)
-        a=(m.astype(np.float32)/255*0.88)[...,None]
+        a=(m.astype(np.float32)/255*0.88*fadek)[...,None]
         col=np.array(s['col'],np.float32)
         frame[:]=frame*(1-a)+(col*0.85+frame*col*0.5)*a   # red pen ink
 def bez(p0,p1,sag,n=60):
